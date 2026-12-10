@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pickup Handover')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-key-fill text-primary me-2"></i>Pickup Handover &amp; Digital Agreement (<span th:text="${booking.bookingCode}">BK</span>)</h3>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-2">Digital Rental Agreement</h5>
+                <pre class="bg-light p-3 rounded small" style="white-space: pre-wrap;" th:text="${booking.rentalAgreement != null ? booking.rentalAgreement.termsText : 'Terms'}"></pre>
+                <p class="small mb-0">
+                    <strong>Signature Status:</strong>
+                    <span th:if="${booking.rentalAgreement != null && booking.rentalAgreement.signedByCustomer}" class="badge bg-success">Signed</span>
+                    <span th:if="${booking.rentalAgreement == null || !booking.rentalAgreement.signedByCustomer}" class="badge bg-warning text-dark">Pending Counter Signature</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">Pickup Inspection Checklist</h5>
+                <form th:action="@{'/staff/handover/' + ${booking.id}}" method="post" enctype="multipart/form-data">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Starting Fuel Level (%)</label>
+                        <input type="number" name="fuelLevel" class="form-control" min="0" max="100" th:value="${booking.vehicle.fuelLevel}" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Starting Odometer (km)</label>
+                        <input type="number" name="odometerKm" class="form-control" th:value="${booking.vehicle.currentOdometerKm}" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Existing Scratches / Condition Notes</label>
+                        <textarea name="notes" class="form-control" rows="2">Clean body, toolkit and spare wheel verified.</textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Pickup Condition Photo (Optional)</label>
+                        <input type="file" name="photo" class="form-control" accept="image/*">
+                    </div>
+                    <div class="mb-3" th:if="${booking.rentalAgreement == null || !booking.rentalAgreement.signedByCustomer}">
+                        <label class="form-label small fw-semibold">Customer On-Screen Signature (Full Name)</label>
+                        <input type="text" name="customerSignature" class="form-control" th:value="${booking.customer.name}" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Complete Handover &amp; Mark RENTED</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

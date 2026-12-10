@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Driver Portal')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-steering-wheel text-primary me-2"></i>Driver Portal &mdash; <span th:text="${driver.name}">Driver</span></h3>
+            <span class="small text-muted">License Type: <strong th:text="${driver.licenseType}">LTV</strong> | Daily Allowance: <strong th:text="${formatPkr.apply(driver.dailyAllowance)}">Rs. 2,500</strong></span>
+        </div>
+        <span class="badge fs-6" th:classappend="${driver.available} ? 'bg-success' : 'bg-warning text-dark'" th:text="${driver.status}">AVAILABLE</span>
+    </div>
+
+    <div class="card p-3">
+        <h5 class="fw-bold mb-3">Assigned &amp; Completed Trips</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking</th>
+                        <th>Vehicle</th>
+                        <th>Customer</th>
+                        <th>Route</th>
+                        <th>Status</th>
+                        <th>Trip Controls</th>
+                        <th>Report Incident</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${trips}">
+                        <td class="fw-bold" th:text="${t.booking.bookingCode}">BK</td>
+                        <td th:text="${t.booking.vehicle.fullName + ' (' + t.booking.vehicle.licensePlate + ')'}">Car</td>
+                        <td th:text="${t.booking.customer.name + ' (' + t.booking.customer.phone + ')'}">Cust</td>
+                        <td th:text="${t.booking.pickupBranch.name + ' -> ' + t.booking.returnBranch.name}">Route</td>
+                        <td><span class="badge bg-primary" th:text="${t.status}">ASSIGNED</span></td>
+                        <td>
+                            <div class="d-flex gap-1" th:if="${t.status.name() == 'ASSIGNED'}">
+                                <form th:action="@{'/driver/trips/' + ${t.id} + '/accept'}" method="post"><button class="btn btn-success btn-sm">Accept</button></form>
+                                <form th:action="@{'/driver/trips/' + ${t.id} + '/decline'}" method="post"><button class="btn btn-danger btn-sm">Decline</button></form>
+                            </div>
+                            <form th:if="${t.status.name() == 'ACCEPTED'}" th:action="@{'/driver/trips/' + ${t.id} + '/start'}" method="post">
+                                <button class="btn btn-primary btn-sm">Start Trip</button>
+                            </form>
+                            <form th:if="${t.status.name() == 'IN_PROGRESS'}" th:action="@{'/driver/trips/' + ${t.id} + '/end'}" method="post">
+                                <button class="btn btn-dark btn-sm">End Trip</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{'/driver/trips/' + ${t.id} + '/incident'}" method="post" class="d-flex gap-1">
+                                <input type="text" name="incidentReport" class="form-control form-control-sm" placeholder="Report vehicle issue..." required>
+                                <button class="btn btn-outline-danger btn-sm">Send</button>
+                            </form>
+                            <div th:if="${t.incidentReport != null}" class="text-danger mt-1" th:text="${'Logged: ' + t.incidentReport}"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

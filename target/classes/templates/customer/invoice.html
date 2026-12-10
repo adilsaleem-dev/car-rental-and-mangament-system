@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Invoice & Settlement')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Invoice <span th:text="${invoice.invoiceNumber}">INV-1</span></h3>
+        <a th:href="@{'/documents/invoice/' + ${booking.id} + '/pdf'}" class="btn btn-dark">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Download Invoice PDF
+        </a>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Booking:</strong> <span th:text="${booking.bookingCode}">BK-1</span></p>
+                <p class="mb-1"><strong>Vehicle:</strong> <span th:text="${booking.vehicle.fullName}">Car</span></p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-1"><strong>Issued:</strong> <span th:text="${#temporals.format(invoice.issuedAt, 'dd MMM yyyy HH:mm')}">Date</span></p>
+                <p class="mb-1"><strong>Deposit Status:</strong> <span class="badge bg-info text-dark" th:text="${booking.depositStatus}">HELD</span></p>
+            </div>
+        </div>
+
+        <table class="table table-bordered align-middle small">
+            <thead class="table-light">
+                <tr>
+                    <th>Charge Category</th>
+                    <th>Description</th>
+                    <th>Dispute Status</th>
+                    <th class="text-end">Amount (PKR)</th>
+                    <th>Dispute</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Base Vehicle Rent</td>
+                    <td th:text="${booking.vehicle.categoryDisplayName + ' (' + booking.rentalDays + ' day(s))'}">Rent</td>
+                    <td>-</td>
+                    <td class="text-end fw-semibold" th:text="${formatPkr.apply(invoice.baseRent)}">Rs. 0</td>
+                    <td>-</td>
+                </tr>
+                <tr th:if="${invoice.driverCharges > 0}">
+                    <td>Driver Allowance</td>
+                    <td>Chauffeur Service</td>
+                    <td>-</td>
+                    <td class="text-end fw-semibold" th:text="${formatPkr.apply(invoice.driverCharges)}">Rs. 0</td>
+                    <td>-</td>
+                </tr>
+                <tr th:if="${invoice.crossBranchFee > 0}">
+                    <td>Cross-Branch Drop-Off</td>
+                    <td th:text="${booking.pickupBranch.name + ' -> ' + booking.returnBranch.name}">Fee</td>
+                    <td>-</td>
+                    <td class="text-end fw-semibold" th:text="${formatPkr.apply(invoice.crossBranchFee)}">Rs. 0</td>
+                    <td>-</td>
+                </tr>
+                <tr th:each="c : ${invoice.charges}">
+                    <td th:text="${c.chargeCategory}">Charge</td>
+                    <td th:text="${c.description}">Desc</td>
+                    <td><span class="badge bg-secondary" th:text="${c.disputeStatus}">NONE</span></td>
+                    <td class="text-end fw-semibold" th:text="${formatPkr.apply(c.effectiveAmount)}">Rs. 0</td>
+                    <td>
+                        <form th:if="${c.disputeStatus.name() == 'NONE'}" th:action="@{/customer/disputes}" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="chargeId" th:value="${c.id}">
+                            <input type="hidden" name="bookingId" th:value="${booking.id}">
+                            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason..." required>
+                            <button type="submit" class="btn btn-outline-warning btn-sm">Dispute</button>
+                        </form>
+                        <span th:if="${c.disputeStatus.name() != 'NONE'}" class="text-muted" th:text="${c.disputeReason}">Reason</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="row justify-content-end mt-3">
+            <div class="col-md-5">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Total Bill</span>
+                        <strong th:text="${formatPkr.apply(invoice.totalBill)}">Rs. 0</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Security Deposit Held</span>
+                        <strong th:text="${formatPkr.apply(invoice.securityDepositHeld)}">Rs. 15,000</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between list-group-item-success" th:if="${invoice.refundDue > 0}">
+                        <span>Refund Due to Customer</span>
+                        <strong th:text="${formatPkr.apply(invoice.refundDue)}">Rs. 0</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between list-group-item-danger" th:if="${invoice.balancePayable > 0}">
+                        <span>Additional Balance Payable</span>
+                        <strong th:text="${formatPkr.apply(invoice.balancePayable)}">Rs. 0</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Staff Desk')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0"><i class="bi bi-headset text-primary me-2"></i>Branch Staff Operations Desk</h3>
+        <a th:href="@{/staff/walk-in}" class="btn btn-warning fw-semibold">
+            <i class="bi bi-plus-circle me-1"></i> New Walk-In Booking
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card kpi-card warning p-3">
+                <span class="small text-muted">Pending KYC Reviews</span>
+                <h3 class="fw-bold mb-0" th:text="${#lists.size(pendingVerifications)}">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card info p-3">
+                <span class="small text-muted">Awaiting Driver Assignment</span>
+                <h3 class="fw-bold mb-0" th:text="${#lists.size(pendingDriverBookings)}">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card p-3">
+                <span class="small text-muted">Ready for Pickup Handover</span>
+                <h3 class="fw-bold mb-0" th:text="${#lists.size(bookedPickups)}">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card kpi-card success p-3">
+                <span class="small text-muted">Active Rentals (Out)</span>
+                <h3 class="fw-bold mb-0" th:text="${#lists.size(activeRentals)}">0</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Scheduled Pickups (BOOKED)</h6>
+                    <a th:href="@{/staff/bookings}" class="small">View All</a>
+                </div>
+                <table class="table table-sm align-middle small mb-0">
+                    <thead><tr><th>Code</th><th>Customer</th><th>Vehicle</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr th:each="b : ${bookedPickups}">
+                            <td class="fw-bold" th:text="${b.bookingCode}">BK</td>
+                            <td th:text="${b.customer.name}">Cust</td>
+                            <td th:text="${b.vehicle.fullName}">Car</td>
+                            <td><a th:href="@{'/staff/handover/' + ${b.id}}" class="btn btn-primary btn-sm">Handover</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Active Rentals (RENTED) &mdash; Process Return</h6>
+                    <a th:href="@{/staff/bookings}" class="small">View All</a>
+                </div>
+                <table class="table table-sm align-middle small mb-0">
+                    <thead><tr><th>Code</th><th>Vehicle</th><th>Due</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr th:each="b : ${activeRentals}">
+                            <td class="fw-bold" th:text="${b.bookingCode}">BK</td>
+                            <td th:text="${b.vehicle.fullName}">Car</td>
+                            <td>
+                                <span th:text="${#temporals.format(b.endDate, 'dd MMM HH:mm')}">Due</span>
+                                <span th:if="${b.overdue}" class="badge bg-danger ms-1">OVERDUE</span>
+                            </td>
+                            <td><a th:href="@{'/staff/return/' + ${b.id}}" class="btn btn-success btn-sm">Return &amp; Bill</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Feedback & Complaints')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-chat-square-heart text-primary me-2"></i>Trip Feedback &amp; Complaints</h3>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">Rate a Completed Trip (1–5 Stars)</h5>
+                <form th:action="@{/customer/feedback}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Completed Booking</label>
+                        <select name="bookingId" class="form-select" required>
+                            <option th:each="b : ${completedBookings}" th:value="${b.id}" th:text="${b.bookingCode + ' - ' + b.vehicle.fullName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Rating</label>
+                        <select name="rating" class="form-select">
+                            <option value="5">5 Stars - Excellent</option>
+                            <option value="4">4 Stars - Good</option>
+                            <option value="3">3 Stars - Average</option>
+                            <option value="2">2 Stars - Below Average</option>
+                            <option value="1">1 Star - Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Comments</label>
+                        <textarea name="comments" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Rating</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3">File a Complaint</h5>
+                <form th:action="@{/customer/complaints}" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Vehicle Condition">Vehicle Condition</option>
+                            <option value="Billing / Charges">Billing / Charges</option>
+                            <option value="Driver Conduct">Driver Conduct</option>
+                            <option value="Branch Service">Branch Service</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning fw-semibold">Submit Complaint</button>
+                </form>
+            </div>
+
+            <div class="card p-3">
+                <h6 class="fw-bold mb-2">My Complaints</h6>
+                <div th:each="c : ${complaints}" class="border-bottom py-2 small">
+                    <div class="d-flex justify-content-between">
+                        <strong th:text="${c.category}">Category</strong>
+                        <span class="badge bg-secondary" th:text="${c.status}">OPEN</span>
+                    </div>
+                    <p class="mb-1" th:text="${c.description}">Desc</p>
+                    <p th:if="${c.resolutionNotes != null}" class="text-success mb-0">Resolution: <span th:text="${c.resolutionNotes}">Notes</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

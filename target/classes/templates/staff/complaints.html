@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Complaints')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-exclamation-diamond text-warning me-2"></i>Customer Complaints</h3>
+
+    <div class="card p-3">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr><th>Customer</th><th>Category</th><th>Description</th><th>Status</th><th>Resolution</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="c : ${complaints}">
+                    <td th:text="${c.customer.name}">Cust</td>
+                    <td th:text="${c.category}">Cat</td>
+                    <td th:text="${c.description}">Desc</td>
+                    <td><span class="badge bg-secondary" th:text="${c.status}">OPEN</span></td>
+                    <td>
+                        <form th:if="${c.status.name() != 'RESOLVED'}" th:action="@{'/staff/complaints/' + ${c.id} + '/resolve'}" method="post" class="d-flex gap-1">
+                            <input type="text" name="resolutionNotes" class="form-control form-control-sm" placeholder="Resolution notes..." required>
+                            <button type="submit" class="btn btn-success btn-sm">Resolve</button>
+                        </form>
+                        <span th:if="${c.status.name() == 'RESOLVED'}" class="text-success" th:text="${c.resolutionNotes}">Resolved</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

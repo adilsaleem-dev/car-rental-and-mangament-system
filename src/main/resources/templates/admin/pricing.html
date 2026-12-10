@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pricing & Penalty Rules')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-sliders text-primary me-2"></i>Pricing &amp; Penalty Rules (PKR)</h3>
+
+    <div class="card p-4" style="max-width: 820px;">
+        <form th:action="@{/admin/pricing}" th:object="${pricing}" method="post">
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label small fw-semibold">Driver Daily Fee (Rs.)</label><input type="number" step="1" th:field="*{driverDailyFee}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Cross-Branch Drop-Off (Rs.)</label><input type="number" step="1" th:field="*{crossBranchDropOffFee}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Standard Deposit (Rs.)</label><input type="number" step="1" th:field="*{standardSecurityDeposit}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Luxury Deposit (Rs.)</label><input type="number" step="1" th:field="*{luxurySecurityDeposit}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Free Daily Km Allowance</label><input type="number" step="1" th:field="*{freeDailyKmAllowance}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Late Fine / Hour (Rs.)</label><input type="number" step="1" th:field="*{lateFinePerHour}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Fuel Shortfall / Liter (Rs.)</label><input type="number" step="1" th:field="*{fuelShortfallRatePerLiter}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Extra Mileage / Km (Rs.)</label><input type="number" step="1" th:field="*{extraMileageRatePerKm}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Toll Tax Rate (Rs.)</label><input type="number" step="1" th:field="*{tollTaxRate}" class="form-control"></div>
+                <div class="col-md-4"><label class="form-label small fw-semibold">Grace Period (Minutes)</label><input type="number" th:field="*{gracePeriodMinutes}" class="form-control"></div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3 fw-semibold">Save Pricing Configuration</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

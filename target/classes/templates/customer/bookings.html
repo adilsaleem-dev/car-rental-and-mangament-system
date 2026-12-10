@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Bookings')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-journal-check text-primary me-2"></i>My Bookings &amp; Digital Agreements</h3>
+
+    <div class="card p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Vehicle</th>
+                        <th>Route</th>
+                        <th>Schedule</th>
+                        <th>Mode &amp; Driver</th>
+                        <th>Status</th>
+                        <th>Agreement</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td class="fw-bold" th:text="${b.bookingCode}">BK-1</td>
+                        <td th:text="${b.vehicle.fullName + ' (' + b.vehicle.licensePlate + ')'}">Car</td>
+                        <td>
+                            <span th:text="${b.pickupBranch.name}">Peshawar</span> &rarr;
+                            <span th:text="${b.returnBranch.name}">Islamabad</span>
+                        </td>
+                        <td th:text="${#temporals.format(b.startDate, 'dd MMM HH:mm') + ' to ' + #temporals.format(b.endDate, 'dd MMM HH:mm')}">Dates</td>
+                        <td>
+                            <span th:text="${b.rentalMode}">SELF</span>
+                            <div th:if="${b.driver != null}" class="text-muted" th:text="${'Driver: ' + b.driver.name}">Driver</div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${b.status.name() == 'COMPLETED'} ? 'bg-success' : (${b.status.name() == 'CANCELLED'} ? 'bg-danger' : 'bg-primary')"
+                                  th:text="${b.status}">BOOKED</span>
+                        </td>
+                        <td>
+                            <div th:if="${b.rentalAgreement != null}">
+                                <span th:if="${b.rentalAgreement.signedByCustomer}" class="badge bg-success mb-1">Signed</span>
+                                <form th:if="${!b.rentalAgreement.signedByCustomer && (b.status.name() == 'BOOKED' || b.status.name() == 'PENDING')}"
+                                      th:action="@{'/customer/bookings/' + ${b.id} + '/sign'}" method="post" class="d-flex gap-1 mb-1">
+                                    <input type="text" name="signatureName" class="form-control form-control-sm" th:value="${customer.name}" required style="width: 110px;">
+                                    <button type="submit" class="btn btn-warning btn-sm">Sign</button>
+                                </form>
+                                <a th:href="@{'/documents/agreement/' + ${b.id} + '/pdf'}" class="btn btn-outline-dark btn-sm">PDF</a>
+                            </div>
+                        </td>
+                        <td>
+                            <form th:if="${b.status.name() == 'PENDING' || b.status.name() == 'BOOKED'}"
+                                  th:action="@{'/customer/bookings/' + ${b.id} + '/cancel'}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                            </form>
+                            <a th:if="${b.status.name() == 'COMPLETED'}"
+                               th:href="@{'/customer/bookings/' + ${b.id} + '/invoice'}"
+                               class="btn btn-primary btn-sm">View Invoice</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container my-4">
+    <div class="hero-banner p-4 p-md-5 mb-4 shadow">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark mb-2">8 Branches &bull; Peshawar | Islamabad | Lahore</span>
+                <h1 class="display-5 fw-bold">DriveEasy Rentals</h1>
+                <p class="lead mb-4">
+                    Pakistan's modern Car Rental &amp; Fleet Management System. Book Economy, Sedan, SUV, Van, or Chauffeur-Driven Luxury vehicles with transparent PKR pricing.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/search}" class="btn btn-warning btn-lg fw-semibold">
+                        <i class="bi bi-search me-1"></i> Browse Available Fleet
+                    </a>
+                    <a th:href="@{/login}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In / Demo Accounts
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <i class="bi bi-speedometer2" style="font-size: 6rem; opacity: 0.85;"></i>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-3"><i class="bi bi-stars text-primary me-2"></i>Featured Fleet</h4>
+    <div class="row g-4 mb-5">
+        <div class="col-md-4" th:each="v : ${featuredVehicles}">
+            <div class="card h-100">
+                <img th:src="${v.imageUrl != null ? v.imageUrl : '/uploads/vehicles/default-car.svg'}" class="vehicle-img" alt="Vehicle">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-primary" th:text="${v.categoryDisplayName}">Category</span>
+                        <span class="badge"
+                              th:classappend="${v.status.name() == 'AVAILABLE'} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${v.status}">AVAILABLE</span>
+                    </div>
+                    <h5 class="card-title fw-bold" th:text="${v.fullName}">Vehicle</h5>
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-geo-alt"></i> <span th:text="${v.branch != null ? v.branch.name + ' (' + v.branch.city + ')' : 'HQ'}">Branch</span>
+                        &bull; <span th:text="${v.transmission}">AUTO</span>
+                    </p>
+                    <p class="fs-5 fw-bold text-primary mb-0">
+                        <span th:text="${formatPkr.apply(v.baseDailyRate)}">Rs. 5,000</span>
+                        <span class="fs-6 text-muted fw-normal">/ day</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-3"><i class="bi bi-building text-primary me-2"></i>Our 8 Nationwide Branches</h4>
+    <div class="row g-3">
+        <div class="col-md-3" th:each="b : ${branches}">
+            <div class="card h-100 p-3">
+                <span class="badge bg-info text-dark mb-2 align-self-start" th:text="${b.city}">City</span>
+                <h6 class="fw-bold mb-1" th:text="${b.name}">Branch</h6>
+                <p class="small text-muted mb-1" th:text="${b.address}">Address</p>
+                <p class="small mb-0"><i class="bi bi-telephone"></i> <span th:text="${b.phone}">Phone</span></p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

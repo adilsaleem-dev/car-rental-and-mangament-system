@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Walk-In Booking')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-shop text-primary me-2"></i>Counter / Walk-In Booking</h3>
+
+    <div class="card p-4" style="max-width: 720px;">
+        <form th:action="@{/staff/walk-in}" method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Customer</label>
+                    <select name="customerId" class="form-select" required>
+                        <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name + ' (' + c.verificationStatus + ')'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Available Vehicle</label>
+                    <select name="vehicleId" class="form-select" required>
+                        <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.fullName + ' [' + v.licensePlate + '] - ' + formatPkr.apply(v.baseDailyRate)}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Pickup Branch</label>
+                    <select name="pickupBranchId" class="form-select" required>
+                        <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.city + ' - ' + b.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Return Branch</label>
+                    <select name="returnBranchId" class="form-select" required>
+                        <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.city + ' - ' + b.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Start Date/Time</label>
+                    <input type="datetime-local" name="startDate" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">End Date/Time</label>
+                    <input type="datetime-local" name="endDate" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Rental Mode</label>
+                    <select name="rentalMode" class="form-select">
+                        <option value="SELF_DRIVE">Self-Drive</option>
+                        <option value="WITH_DRIVER">With Driver</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3 fw-semibold">Create Walk-In Booking</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

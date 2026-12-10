@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Return Inspection & Billing')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-clipboard-check text-success me-2"></i>Return Inspection &amp; Polymorphic Billing (<span th:text="${booking.bookingCode}">BK</span>)</h3>
+
+    <div class="card p-4" style="max-width: 780px;">
+        <div class="alert alert-info small">
+            <strong>Vehicle:</strong> <span th:text="${booking.vehicle.fullName}">Car</span> |
+            <strong>Scheduled Return:</strong> <span th:text="${#temporals.format(booking.endDate, 'dd MMM yyyy HH:mm')}">End</span> |
+            <strong>Deposit Held:</strong> <span th:text="${formatPkr.apply(booking.securityDepositPaid)}">Rs. 15,000</span>
+        </div>
+
+        <form th:action="@{'/staff/return/' + ${booking.id}}" method="post" enctype="multipart/form-data">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Actual Return Date/Time</label>
+                    <input type="datetime-local" name="actualReturnDate" class="form-control"
+                           th:value="${#temporals.format(now, 'yyyy-MM-dd''T''HH:mm')}" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Ending Fuel (%)</label>
+                    <input type="number" name="fuelLevel" class="form-control" min="0" max="100" value="80" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Ending Odometer (km)</label>
+                    <input type="number" name="odometerKm" class="form-control" th:value="${booking.vehicle.currentOdometerKm + 250}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Motorway Toll Crossings</label>
+                    <input type="number" name="tollCount" class="form-control" min="0" value="2">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">New Damage Flagged?</label>
+                    <select name="damageFlagged" class="form-select">
+                        <option value="false">No Damage (Clean Return)</option>
+                        <option value="true">Yes - Damage Found</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Damage Severity Multiplier</label>
+                    <select name="severityMultiplier" class="form-select">
+                        <option value="1.0">1.0x (Minor)</option>
+                        <option value="1.5">1.5x (Moderate)</option>
+                        <option value="2.0">2.0x (Severe)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Estimated Repair Cost (PKR, if damaged)</label>
+                    <input type="number" name="repairCost" class="form-control" min="0" value="0">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Return Photo (Optional)</label>
+                    <input type="file" name="photo" class="form-control" accept="image/*">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Inspection Notes</label>
+                    <textarea name="notes" class="form-control" rows="2">Returned in good condition.</textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success mt-3 fw-semibold">Generate Polymorphic Invoice &amp; Settle Deposit</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

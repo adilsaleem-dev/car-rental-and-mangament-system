@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fleet Vehicles')}"></head>
+
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+
+    <h3 class="fw-bold mb-3">
+        <i class="bi bi-car-front text-primary me-2"></i>
+        Fleet Vehicle Inventory
+    </h3>
+
+    <!-- ADD NEW VEHICLE -->
+    <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Add New Vehicle</h6>
+
+        <form th:action="@{/fleet/vehicles/add}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div class="row g-2">
+
+                <div class="col-md-2">
+                    <label class="form-label small">Category</label>
+                    <select name="category" class="form-select form-select-sm" required>
+                        <option value="ECONOMY">EconomyCar</option>
+                        <option value="SEDAN">SedanCar</option>
+                        <option value="SUV">SUV</option>
+                        <option value="VAN">Van</option>
+                        <option value="LUXURY_CAR">LuxuryCar (Chauffeur)</option>
+                        <option value="LUXURY_VAN">LuxuryVan (Chauffeur)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Make</label>
+                    <input type="text" name="make"
+                           class="form-control form-control-sm"
+                           required placeholder="Toyota">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Model</label>
+                    <input type="text" name="modelName"
+                           class="form-control form-control-sm"
+                           required placeholder="Corolla">
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label small">Year</label>
+                    <input type="number" name="year"
+                           class="form-control form-control-sm"
+                           value="2024" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">License Plate</label>
+                    <input type="text" name="licensePlate"
+                           class="form-control form-control-sm"
+                           required placeholder="PSH-999">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Transmission</label>
+                    <select name="transmission" class="form-select form-select-sm">
+                        <option value="AUTOMATIC">AUTOMATIC</option>
+                        <option value="MANUAL">MANUAL</option>
+                    </select>
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label small">Rate (PKR)</label>
+                    <input type="number" name="baseDailyRate"
+                           class="form-control form-control-sm"
+                           value="8000" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Odometer (km)</label>
+                    <input type="number" name="currentOdometerKm"
+                           class="form-control form-control-sm"
+                           value="5000" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Next Service (km)</label>
+                    <input type="number" name="nextServiceDueKm"
+                           class="form-control form-control-sm"
+                           value="10000" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small">Branch</label>
+                    <select name="branchId" class="form-select form-select-sm" required>
+                        <option th:each="b : ${branches}"
+                                th:value="${b.id}"
+                                th:text="${b.city + ' - ' + b.name}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small">Car Photo</label>
+                    <input type="file" name="photo"
+                           class="form-control form-control-sm"
+                           accept="image/*">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        Add Vehicle
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- VEHICLE INVENTORY -->
+    <div class="card p-3">
+
+        <h6 class="fw-bold mb-3">All Registered Vehicles</h6>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle small mb-0">
+
+                <thead class="table-light">
+                <tr>
+                    <th>Photo</th>
+                    <th>Vehicle</th>
+                    <th>Category</th>
+                    <th>Plate</th>
+                    <th>Rate/Day</th>
+                    <th>Status</th>
+                    <th>Transfer Branch</th>
+                    <th>Delete</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="v : ${vehicles}">
+
+                    <!-- VEHICLE IMAGE -->
+                    <td>
+                        <img th:if="${v.imageUrl != null and !#strings.isEmpty(v.imageUrl)}"
+                             th:src="@{${v.imageUrl}}"
+                             th:alt="${v.fullName}"
+                             style="width:100px; height:65px; object-fit:cover; border-radius:8px;">
+
+                        <span th:unless="${v.imageUrl != null and !#strings.isEmpty(v.imageUrl)}"
+                              class="text-muted">
+                                No Photo
+                            </span>
+                    </td>
+
+                    <td class="fw-bold" th:text="${v.fullName}">Car</td>
+
+                    <td th:text="${v.categoryDisplayName}">Category</td>
+
+                    <td th:text="${v.licensePlate}">Plate</td>
+
+                    <td th:text="${formatPkr.apply(v.baseDailyRate)}">
+                        Rs. 0
+                    </td>
+
+                    <td>
+                            <span class="badge bg-secondary"
+                                  th:text="${v.status}">
+                                AVAILABLE
+                            </span>
+                    </td>
+
+                    <!-- TRANSFER BRANCH -->
+                    <td>
+                        <form th:action="@{'/fleet/vehicles/' + ${v.id} + '/transfer'}"
+                              method="post"
+                              class="d-flex gap-1">
+
+                            <select name="branchId" class="form-select form-select-sm">
+                                <option th:each="b : ${branches}"
+                                        th:value="${b.id}"
+                                        th:text="${b.name}"
+                                        th:selected="${v.branch != null && v.branch.id == b.id}">
+                                </option>
+                            </select>
+
+                            <button class="btn btn-outline-primary btn-sm">
+                                Move
+                            </button>
+
+                        </form>
+                    </td>
+
+                    <!-- DELETE VEHICLE -->
+                    <td>
+                        <form th:action="@{'/fleet/vehicles/' + ${v.id} + '/delete'}"
+                              method="post">
+
+                            <button class="btn btn-outline-danger btn-sm">
+                                Remove
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(vehicles)}">
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No vehicles registered yet.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

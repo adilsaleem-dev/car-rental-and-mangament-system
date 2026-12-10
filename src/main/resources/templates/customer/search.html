@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book a Vehicle')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-search text-primary me-2"></i>Search &amp; Book Vehicles</h3>
+
+    <div th:if="${selfDriveReason != null}" class="alert alert-warning small">
+        <i class="bi bi-shield-exclamation me-1"></i>
+        <strong>Self-Drive Restriction:</strong> <span th:text="${selfDriveReason}">Reason</span>
+    </div>
+
+    <form method="get" th:action="@{/customer/search}" class="card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">City</label>
+                <select name="city" class="form-select form-select-sm">
+                    <option value="">All Cities</option>
+                    <option value="Peshawar" th:selected="${city == 'Peshawar'}">Peshawar</option>
+                    <option value="Islamabad" th:selected="${city == 'Islamabad'}">Islamabad</option>
+                    <option value="Lahore" th:selected="${city == 'Lahore'}">Lahore</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Pickup Branch</label>
+                <select name="branchId" class="form-select form-select-sm">
+                    <option value="">All Branches</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.name}"
+                            th:selected="${branchId != null && branchId == b.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Pickup Date/Time</label>
+                <input type="datetime-local" name="startDate" class="form-control form-control-sm"
+                       th:value="${#temporals.format(startDate, 'yyyy-MM-dd''T''HH:mm')}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Return Date/Time</label>
+                <input type="datetime-local" name="endDate" class="form-control form-control-sm"
+                       th:value="${#temporals.format(endDate, 'yyyy-MM-dd''T''HH:mm')}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="EconomyCar" th:selected="${category == 'EconomyCar'}">Economy</option>
+                    <option value="SedanCar" th:selected="${category == 'SedanCar'}">Sedan</option>
+                    <option value="SUV" th:selected="${category == 'SUV'}">SUV</option>
+                    <option value="Van" th:selected="${category == 'Van'}">Van</option>
+                    <option value="LuxuryCar" th:selected="${category == 'LuxuryCar'}">Luxury Car</option>
+                    <option value="LuxuryVan" th:selected="${category == 'LuxuryVan'}">Luxury Van</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-semibold">Max PKR</label>
+                <input type="number" name="maxDailyPrice" class="form-control form-control-sm" th:value="${maxDailyPrice}">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        <div class="col-md-4" th:each="v : ${vehicles}">
+            <div class="card h-100">
+                <img th:src="${v.imageUrl != null ? v.imageUrl : '/uploads/vehicles/default-car.svg'}" class="vehicle-img" alt="Vehicle">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge bg-primary" th:text="${v.categoryDisplayName}">Category</span>
+                        <span class="badge bg-dark" th:text="${v.transmission}">AUTO</span>
+                    </div>
+                    <h5 class="fw-bold mb-1" th:text="${v.fullName}">Vehicle</h5>
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-geo-alt"></i> <span th:text="${v.branch.name + ' (' + v.branch.city + ')'}">Branch</span>
+                        &bull; Plate: <strong th:text="${v.licensePlate}">PSH-100</strong>
+                    </p>
+                    <p class="fs-5 fw-bold text-primary mb-2" th:text="${formatPkr.apply(v.baseDailyRate) + ' / day'}">Rs. 5,000</p>
+                    <p th:if="${!v.selfDriveAllowed}" class="small text-danger fw-semibold mb-2">
+                        <i class="bi bi-person-badge"></i> Chauffeur-Only (LSP Policy)
+                    </p>
+
+                    <button type="button" class="btn btn-warning fw-semibold mt-auto"
+                            data-bs-toggle="modal" data-bs-target="#bookingModal"
+                            th:attr="data-vehicle-id=${v.id},
+                                     data-vehicle-name=${v.fullName},
+                                     data-pickup-branch-id=${v.branch.id},
+                                     data-pickup-branch-name=${v.branch.name},
+                                     data-self-drive=${v.selfDriveAllowed},
+                                     data-deposit=${!v.selfDriveAllowed ? pricing.luxurySecurityDeposit : pricing.standardSecurityDeposit}">
+                        Book Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Interactive Security Deposit Payment & Booking Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/customer/book}" method="post" class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-credit-card me-2"></i>Confirm Booking &amp; Security Deposit</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="vehicleId" id="modalVehicleId">
+                <input type="hidden" name="pickupBranchId" id="modalPickupBranchId">
+                <input type="hidden" name="startDate" th:value="${#temporals.format(startDate, 'yyyy-MM-dd''T''HH:mm')}">
+                <input type="hidden" name="endDate" th:value="${#temporals.format(endDate, 'yyyy-MM-dd''T''HH:mm')}">
+
+                <p class="fw-bold mb-2" id="modalVehicleTitle">Vehicle</p>
+                <p class="small text-muted mb-3">Pickup Branch: <strong id="modalPickupBranchName">Branch</strong></p>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Rental Mode</label>
+                    <select name="rentalMode" id="modalRentalMode" class="form-select">
+                        <option value="SELF_DRIVE">Self-Drive</option>
+                        <option value="WITH_DRIVER">With Chauffeur (+ Rs. 2,500/day)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Return Branch (Cross-Branch adds Rs. 3,000)</label>
+                    <select name="returnBranchId" id="modalReturnBranchId" class="form-select">
+                        <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.city + ' - ' + b.name}"></option>
+                    </select>
+                </div>
+
+                <div class="alert alert-info small">
+                    <strong>Refundable Security Deposit Due Now:</strong>
+                    <span id="modalDepositText" class="fw-bold">Rs. 15,000</span>
+                </div>
+
+                <div class="border rounded p-3 bg-light">
+                    <div class="small fw-bold mb-2">Simulated Raast / Card Payment Gateway</div>
+                    <div class="mb-2">
+                        <input type="text" class="form-control form-control-sm" value="4242 •••• •••• 4242" required>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6"><input type="text" class="form-control form-control-sm" value="12/28" required></div>
+                        <div class="col-6"><input type="text" name="depositTxRef" class="form-control form-control-sm" value="RAAST-998811" required></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-success fw-semibold">Pay Deposit &amp; Confirm Booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const bookingModal = document.getElementById('bookingModal');
+    bookingModal.addEventListener('show.bs.modal', function (event) {
+        const btn = event.relatedTarget;
+        document.getElementById('modalVehicleId').value = btn.getAttribute('data-vehicle-id');
+        document.getElementById('modalVehicleTitle').textContent = btn.getAttribute('data-vehicle-name');
+        document.getElementById('modalPickupBranchId').value = btn.getAttribute('data-pickup-branch-id');
+        document.getElementById('modalPickupBranchName').textContent = btn.getAttribute('data-pickup-branch-name');
+        document.getElementById('modalReturnBranchId').value = btn.getAttribute('data-pickup-branch-id');
+
+        const selfAllowed = btn.getAttribute('data-self-drive') === 'true';
+        const modeSelect = document.getElementById('modalRentalMode');
+        modeSelect.options[0].disabled = !selfAllowed;
+        if (!selfAllowed) {
+            modeSelect.value = 'WITH_DRIVER';
+        }
+        const dep = Number(btn.getAttribute('data-deposit'));
+        document.getElementById('modalDepositText').textContent = 'Rs. ' + dep.toLocaleString();
+    });
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

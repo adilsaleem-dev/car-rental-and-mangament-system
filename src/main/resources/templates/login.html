@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-5">
+            <div class="card p-4">
+                <h4 class="fw-bold mb-3"><i class="bi bi-shield-lock text-primary me-2"></i>Sign In to DriveEasy</h4>
+                <div th:if="${param.error}" class="alert alert-danger small">Invalid email or password, or account deactivated.</div>
+                <div th:if="${param.logout}" class="alert alert-info small">You have been logged out.</div>
+
+                <form th:action="@{/login}" method="post" id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" name="email" id="emailInput" class="form-control" required placeholder="name@driveeasy.pk">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="password" id="passwordInput" class="form-control" required placeholder="Pass@123">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Sign In</button>
+                </form>
+                <div class="text-center mt-3 small">
+                    New customer? <a th:href="@{/register}">Create an account</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card p-4 bg-white">
+                <h5 class="fw-bold mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>One-Click Demo Credential Helper</h5>
+                <p class="small text-muted mb-3">Password for all seeded accounts: <code>Pass@123</code>. Click any role below to auto-fill and sign in:</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Role</th>
+                                <th>Email</th>
+                                <th>Scenario</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-danger">ADMIN</span></td>
+                                <td><code>admin@driveeasy.pk</code></td>
+                                <td>Analytics, Branches, Users, Pricing</td>
+                                <td><button type="button" class="btn btn-outline-primary btn-sm" onclick="quickLogin('admin@driveeasy.pk')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary">FLEET_MANAGER</span></td>
+                                <td><code>fleet@driveeasy.pk</code></td>
+                                <td>Fleet, Maintenance Alerts, Disputes</td>
+                                <td><button type="button" class="btn btn-outline-primary btn-sm" onclick="quickLogin('fleet@driveeasy.pk')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-info text-dark">BRANCH_STAFF</span></td>
+                                <td><code>staff.psh@driveeasy.pk</code></td>
+                                <td>KYC Queue, Handover, Return &amp; Billing</td>
+                                <td><button type="button" class="btn btn-outline-primary btn-sm" onclick="quickLogin('staff.psh@driveeasy.pk')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-dark">DRIVER</span></td>
+                                <td><code>driver1@driveeasy.pk</code></td>
+                                <td>Assigned Trips, Start/End, Incident</td>
+                                <td><button type="button" class="btn btn-outline-primary btn-sm" onclick="quickLogin('driver1@driveeasy.pk')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">CUSTOMER</span></td>
+                                <td><code>adil@student.nu.edu.pk</code></td>
+                                <td>Verified (Age 22, Valid License)</td>
+                                <td><button type="button" class="btn btn-outline-success btn-sm" onclick="quickLogin('adil@student.nu.edu.pk')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-warning text-dark">CUSTOMER</span></td>
+                                <td><code>zainab@gmail.com</code></td>
+                                <td>Pending KYC Verification</td>
+                                <td><button type="button" class="btn btn-outline-secondary btn-sm" onclick="quickLogin('zainab@gmail.com')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-warning text-dark">CUSTOMER</span></td>
+                                <td><code>ali.young@gmail.com</code></td>
+                                <td>Age 19 (Self-Drive Blocked!)</td>
+                                <td><button type="button" class="btn btn-outline-secondary btn-sm" onclick="quickLogin('ali.young@gmail.com')">Login</button></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-warning text-dark">CUSTOMER</span></td>
+                                <td><code>omer.expired@gmail.com</code></td>
+                                <td>Expired License (Self-Drive Blocked!)</td>
+                                <td><button type="button" class="btn btn-outline-secondary btn-sm" onclick="quickLogin('omer.expired@gmail.com')">Login</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    function quickLogin(email) {
+        document.getElementById('emailInput').value = email;
+        document.getElementById('passwordInput').value = 'Pass@123';
+        document.getElementById('loginForm').submit();
+    }
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

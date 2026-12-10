@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Maintenance')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-tools text-primary me-2"></i>Preventive &amp; Corrective Maintenance</h3>
+
+    <div class="card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Schedule Maintenance</h6>
+        <form th:action="@{/fleet/maintenance/schedule}" method="post">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Vehicle</label>
+                    <select name="vehicleId" class="form-select form-select-sm" required>
+                        <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.fullName + ' (' + v.licensePlate + ')'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2"><label class="form-label small">Service Type</label><input type="text" name="maintenanceType" class="form-control form-control-sm" required placeholder="Oil & Filter Change"></div>
+                <div class="col-md-2"><label class="form-label small">Scheduled Date</label><input type="date" name="scheduledDate" class="form-control form-control-sm"></div>
+                <div class="col-md-2"><label class="form-label small">Cost (PKR)</label><input type="number" name="cost" class="form-control form-control-sm" value="6500"></div>
+                <div class="col-md-2">
+                    <label class="form-label small">Start Now?</label>
+                    <select name="startImmediately" class="form-select form-select-sm">
+                        <option value="true">Yes (UNDER_MAINTENANCE)</option>
+                        <option value="false">No (Scheduled)</option>
+                    </select>
+                </div>
+                <div class="col-md-1"><button type="submit" class="btn btn-primary btn-sm w-100">Save</button></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-3">
+        <h6 class="fw-bold mb-2">Maintenance Schedules</h6>
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr><th>Vehicle</th><th>Type</th><th>Date</th><th>Cost (PKR)</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${schedules}">
+                    <td class="fw-bold" th:text="${s.vehicle.fullName + ' (' + s.vehicle.licensePlate + ')'}">Car</td>
+                    <td th:text="${s.maintenanceType}">Type</td>
+                    <td th:text="${s.scheduledDate}">Date</td>
+                    <td th:text="${formatPkr.apply(s.cost)}">Rs. 0</td>
+                    <td><span class="badge bg-info text-dark" th:text="${s.status}">STATUS</span></td>
+                    <td>
+                        <form th:if="${s.status.name() == 'SCHEDULED'}" th:action="@{'/fleet/maintenance/' + ${s.id} + '/start'}" method="post" class="d-inline">
+                            <button class="btn btn-warning btn-sm">Start</button>
+                        </form>
+                        <form th:if="${s.status.name() != 'COMPLETED'}" th:action="@{'/fleet/maintenance/' + ${s.id} + '/complete'}" method="post" class="d-inline">
+                            <button class="btn btn-success btn-sm">Mark Completed</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
